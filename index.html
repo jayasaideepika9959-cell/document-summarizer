@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Document Summarizer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        header {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .tagline {
+            color: #64748b;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 2px dashed #94a3b8;
+            border-radius: 15px;
+            padding: 40px;
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .upload-area h2 {
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .upload-button {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .upload-button:hover {
+            background: #4338ca;
+        }
+
+        #fileName {
+            margin-top: 20px;
+            color: #4f46e5;
+            font-weight: bold;
+        }
+
+        #summarizeButton {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            background: #0f172a;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #summarizeButton:hover {
+            background: #334155;
+        }
+
+        .result-card {
+            background: white;
+            margin-top: 25px;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        #summary {
+            line-height: 1.8;
+            font-size: 17px;
+        }
+
+        .placeholder {
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        .summary-point {
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .card,
+            .result-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">📄 DocuSummarizer</div>
+        <div class="tagline">Smart Document Summarization</div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <h1>AI Document Summarizer</h1>
+
+            <p>
+                Upload your document and get a quick,
+                easy-to-read summary.
+            </p>
+        </section>
+
+        <section class="card">
+
+            <div class="upload-area">
+
+                <div class="upload-icon">📤</div>
+
+                <h2>Upload Your Document</h2>
+
+                <p>Supported format: TXT</p>
+
+                <label for="fileInput" class="upload-button">
+                    Choose Document
+                </label>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept=".txt"
+                    hidden
+                >
+
+                <p id="fileName"></p>
+
+            </div>
+
+            <button id="summarizeButton">
+                ✨ Summarize Document
+            </button>
+
+        </section>
+
+        <section class="result-card">
+
+            <div class="result-header">
+                <h2>📝 Summary</h2>
+            </div>
+
+            <div id="summary">
+
+                <p class="placeholder">
+                    Your document summary will appear here.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 DocuSummarizer | Document Summarization Project
+    </footer>
+
+    <script>
+
+        const fileInput =
+            document.getElementById("fileInput");
+
+        const fileName =
+            document.getElementById("fileName");
+
+        const summarizeButton =
+            document.getElementById("summarizeButton");
+
+        const summaryBox =
+            document.getElementById("summary");
+
+        let documentText = "";
+
+
+        fileInput.addEventListener("change", async function () {
+
+            const file = fileInput.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            fileName.textContent =
+                "Selected: " + file.name;
+
+            documentText = await file.text();
+
+            summaryBox.innerHTML =
+                '<p class="placeholder">Document loaded successfully. Click Summarize Document.</p>';
+        });
+
+
+        summarizeButton.addEventListener("click", function () {
+
+            if (!documentText.trim()) {
+
+                alert("Please upload a TXT document first.");
+
+                return;
+            }
+
+            summarizeButton.textContent =
+                "⏳ Creating Summary...";
+
+            setTimeout(function () {
+
+                const summary =
+                    createSummary(documentText);
+
+                displaySummary(summary);
+
+                summarizeButton.textContent =
+                    "✨ Summarize Document";
+
+            }, 700);
+
+        });
+
+
+        function createSummary(text) {
+
+            const sentences =
+                text.match(/[^.!?]+[.!?]+/g) || [text];
+
+            if (sentences.length <= 5) {
+                return sentences;
+            }
+
+            const importantWords = [
+                "important",
+                "main",
+                "result",
+                "conclusion",
+                "objective",
+                "purpose",
+                "problem",
+                "solution",
+                "research",
+                "study",
+                "benefit",
+                "therefore"
+            ];
+
+            const scoredSentences =
+                sentences.map(function (sentence, index) {
+
+                    let score = 0;
+
+                    const lower =
+                        sentence.toLowerCase();
+
+                    importantWords.forEach(function (word) {
+
+                        if (lower.includes(word)) {
+                            score += 2;
+                        }
+
+                    });
+
+                    if (index < 3) {
+                        score += 1;
+                    }
+
+                    return {
+                        sentence: sentence.trim(),
+                        score: score,
+                        index: index
+                    };
+
+                });
+
+            scoredSentences.sort(function (a, b) {
+                return b.score - a.score;
+            });
+
+            return scoredSentences
+                .slice(0, 5)
+                .sort(function (a, b) {
+                    return a.index - b.index;
+                })
+                .map(function (item) {
+                    return item.sentence;
+                });
+        }
+
+
+        function displaySummary(summary) {
+
+            summaryBox.innerHTML = "";
+
+            summary.forEach(function (sentence) {
+
+                const paragraph =
+                    document.createElement("p");
+
+                paragraph.className =
+                    "summary-point";
+
+                paragraph.textContent =
+                    "• " + sentence;
+
+                summaryBox.appendChild(paragraph);
+            });
+        }
+
+    </script>
+
+</body>
+
+</html>
